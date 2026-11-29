@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <title>Ipak &amp; Atlas — Matolar Do'koni Mini App</title>
+  <script src="https://telegram.org/js/telegram-web-app.js" defer></script>
+  <style>
+    :root{--bg:#faf7f2;--card:#fff;--soft:#f2ece3;--txt:#1f1815;--mut:#766a63;--pri:#8c2d43;--gold:#c89b3c;--em:#196b53;--bd:rgba(31,24,21,.1);--sh:0 8px 24px rgba(45,28,22,.08)}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:14px;overflow-x:hidden}
+    .app{max-width:480px;min-height:100dvh;margin:0 auto;background:var(--bg);padding-bottom:calc(74px + env(safe-area-inset-bottom));box-shadow:0 0 36px rgba(0,0,0,.06)}
+    .top{position:sticky;top:0;z-index:40;background:rgba(250,247,242,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+    .brand{display:flex;align-items:center;gap:9px}
+    .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--pri),var(--gold));color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px}
+    .b-t{font-weight:800;font-size:15px}.b-s{font-size:11px;color:var(--mut)}
+    .disc{display:none;background:var(--em);color:#fff;font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px}
+    .disc.on{display:inline-flex;align-items:center;gap:4px}
+    .panel{display:none;animation:pf .25s ease}.panel.on{display:block}
+    @keyframes pf{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    /* 1-PANEL: TEPADAGI REKLAMA KARUSELI */
+    .promo{background:linear-gradient(135deg,#2a131a,#631e31);color:#fff;padding:10px 0 12px;overflow:hidden}
+    .p-hd{padding:0 14px 7px;display:flex;justify-content:space-between;align-items:center;font-size:11.5px}
+    .p-tag{background:var(--gold);color:#1f1815;font-weight:800;font-size:10px;padding:2px 8px;border-radius:99px;animation:pls 2s infinite}
+    @keyframes pls{0%,100%{box-shadow:0 0 0 0 rgba(200,155,60,.65)}50%{box-shadow:0 0 0 6px rgba(200,155,60,0)}}
+    .marq{display:flex;gap:10px;width:max-content;padding-left:14px;animation:mq 24s linear infinite}
+    .marq:hover,.marq:active{animation-play-state:paused}
+    @keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+    .p-card{width:196px;flex-shrink:0;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:13px;padding:7px;display:flex;gap:9px;align-items:center;cursor:pointer}
+    .p-sw{width:46px;height:46px;border-radius:9px;overflow:hidden;flex-shrink:0;border:1.5px solid rgba(255,255,255,.45)}
+    .p-inf h4{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+    .p-inf p{font-size:11px;color:#f6e2b3;font-weight:700}.p-inf span{font-size:10px;opacity:.85}
+
+    /* QIDIRUV & MATOLAR */
+    .ctrl{padding:12px 14px 6px}
+    .sinp{width:100%;padding:10px 13px;border-radius:12px;border:1px solid var(--bd);background:var(--card);font-size:13.5px;outline:none;margin-bottom:9px}
+    .sinp:focus{border-color:var(--pri)}
+    .chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+    .chip{padding:6px 13px;border-radius:99px;border:1px solid var(--bd);background:var(--card);font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap;cursor:pointer}
+    .chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;padding:8px 14px 14px}
+    .fc{background:var(--card);border-radius:16px;border:1px solid var(--bd);overflow:hidden;box-shadow:var(--sh);display:flex;flex-direction:column}
+    .fp{position:relative;height:112px}.fp svg{width:100%;height:100%;display:block}
+    .bn{position:absolute;top:7px;left:7px;background:var(--em);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px}
+    .bw{position:absolute;bottom:7px;right:7px;background:rgba(25,18,16,.78);color:#fff;font-size:10px;font-weight:600;padding:2px 7px;border-radius:7px}
+    .fb{padding:9px;display:flex;flex-direction:column;gap:5px;flex:1}
+    .fn{font-size:13px;font-weight:700;line-height:1.25}.fm{font-size:10.5px;color:var(--mut)}.fpr{font-size:13.5px;font-weight:800;color:var(--pri)}
+    .mrow{display:flex;align-items:center;justify-content:space-between;background:var(--soft);border-radius:9px;padding:3px 6px;font-size:11.5px;font-weight:700}
+    .mbtn{width:23px;height:23px;border:none;border-radius:7px;background:#fff;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+    .b2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:auto;padding-top:3px}
+    .btn{border:none;border-radius:10px;padding:8px 9px;font-size:11.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;transition:transform .15s}
+    .btn:active{transform:scale(.95)}.bp{background:var(--pri);color:#fff}.bs{background:var(--soft);color:var(--txt)}.bg{background:linear-gradient(135deg,var(--gold),#ab7a1d);color:#fff}.be{background:var(--em);color:#fff}
+
+    /* 2-PANEL: QIZ MODELI VA AYLANADIGAN MATOLAR */
+    .stage{margin:11px 14px;background:radial-gradient(circle at 38% 35%,#fff 0%,#f1e5d6 68%,#e4d2be 100%);border-radius:22px;border:1px solid var(--bd);box-shadow:var(--sh);padding:11px;position:relative;overflow:hidden}
+    .st-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+    .st-b{background:rgba(255,255,255,.88);padding:5px 10px;border-radius:11px;border:1px solid var(--bd);font-size:11px}
+    .st-b strong{display:block;font-size:12.5px;color:var(--pri)}
+    .pbtn{background:rgba(255,255,255,.92);border:1px solid var(--bd);border-radius:11px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer}
+    .st-g{display:grid;grid-template-columns:1fr 88px;gap:8px;align-items:center;min-height:336px}
+    .mw{position:relative;height:336px;display:flex;align-items:center;justify-content:center}
+    .msvg{height:330px;width:auto;filter:drop-shadow(0 14px 18px rgba(45,25,20,.16))}
+    .msvg.twirl{animation:tw .8s ease}
+    @keyframes tw{0%{transform:rotateY(0)}50%{transform:scale(1.05) rotateY(180deg)}100%{transform:rotateY(360deg)}}
+    .dg.anim{animation:dp .55s cubic-bezier(.22,1,.36,1)}
+    @keyframes dp{0%{opacity:.25;transform:scale(.95);filter:brightness(1.4)}60%{opacity:1;transform:scale(1.02);filter:brightness(1.1)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+    .spks{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .spk{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff,var(--gold),transparent);animation:sp .7s ease-out forwards}
+    @keyframes sp{0%{transform:scale(0);opacity:1}100%{transform:scale(1.5) translateY(-30px);opacity:0}}
+    .orb{height:324px;background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.75);border-radius:16px;padding:5px 0;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+    .olbl{font-size:9px;font-weight:800;color:var(--pri);text-transform:uppercase;margin-bottom:4px}
+    .omask{flex:1;width:100%;overflow:hidden;mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 14%,#000 86%,transparent)}
+    .otrk{display:flex;flex-direction:column;align-items:center;gap:10px;animation:ov 20s linear infinite}.otrk:hover{animation-play-state:paused}
+    @keyframes ov{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+    .oit{width:66px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;flex-shrink:0}
+    .oc{width:50px;height:50px;border-radius:50%;overflow:hidden;border:2.5px solid #fff;box-shadow:0 3px 9px rgba(0,0,0,.15);animation:sc 14s linear infinite;transition:transform .2s}
+    .oit.on .oc{border-color:var(--pri);box-shadow:0 0 0 3px rgba(140,45,67,.28);transform:scale(1.08)}
+    @keyframes sc{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+    .onm{font-size:9px;font-weight:700;max-width:70px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+    .cta{margin:0 14px 10px;background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:var(--sh)}
+    .shd{padding:4px 14px 8px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13.5px}
+    .fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 14px 14px}
+    .fbtn{background:var(--card);border:1.5px solid var(--bd);border-radius:13px;padding:8px 9px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px}
+    .fbtn.on{border-color:var(--pri);background:#fdf3f5}
+    .fnum{width:22px;height:22px;border-radius:7px;background:var(--soft);font-size:10.5px;font-weight:800;display:grid;place-items:center;flex-shrink:0}
+    .fbtn.on .fnum{background:var(--pri);color:#fff}
+    .ft{font-size:11.5px;font-weight:700;line-height:1.2}.fm2{font-size:10px;color:var(--mut);display:block}
+
+    /* 3-PANEL: KARZINA */
+    .pad{padding:12px 14px}
+    .empty{background:var(--card);border:1px dashed rgba(31,24,21,.22);border-radius:18px;padding:34px 18px;text-align:center}
+    .ci{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:11px;margin-bottom:9px;display:flex;gap:11px;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.04)}
+    .csw{width:56px;height:56px;border-radius:12px;overflow:hidden;flex-shrink:0;border:1px solid var(--bd)}
+    .cdet{flex:1;min-width:0}.cdet h4{font-size:13.5px;margin-bottom:2px}.cmeta{font-size:11px;color:var(--mut);margin-bottom:6px}
+    .cctrl{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .qty{display:inline-flex;align-items:center;gap:7px;background:var(--soft);padding:3px 7px;border-radius:9px;font-size:12px;font-weight:700}
+    .rm{background:#fdecec;color:#b42318;border:none;border-radius:8px;padding:5px 9px;font-size:11px;font-weight:700;cursor:pointer}
+    .sum{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-top:10px;box-shadow:var(--sh)}
+    .sr{display:flex;justify-content:space-between;margin-bottom:7px;font-size:13px}
+    .sr.tot{border-top:1px dashed var(--bd);padding-top:9px;margin-top:7px;font-size:16px;font-weight:800;color:var(--pri)}
+    .fg{margin-top:9px}.fg label{display:block;font-size:11.5px;font-weight:700;margin-bottom:3px}
+    .finp{width:100%;padding:9px 11px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);font-size:13.5px;outline:none}
+    .finp:focus{border-color:var(--pri);background:#fff}
+
+    /* 4-PANEL: KREATIV STUDIYA */
+    .crw{padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+    .crc{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;box-shadow:var(--sh)}
+    .crc h3{font-size:15px;font-weight:800;margin-bottom:4px}.crd{font-size:11.5px;color:var(--mut);margin-bottom:10px}
+    .cg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+    .csel{width:100%;padding:8px 9px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);font-size:12px;font-weight:600}
+    .cres{background:linear-gradient(135deg,#fdf6ec,#f7ead7);border:1px solid rgba(200,155,60,.35);border-radius:13px;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .whw{display:flex;flex-direction:column;align-items:center;gap:10px}
+    .whptr{width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-top:18px solid var(--pri);margin-bottom:-14px;z-index:3}
+    .whsvg{width:206px;height:206px;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.16);transition:transform 4s cubic-bezier(.15,.85,.15,1)}
+    .prow{display:flex;gap:8px;margin-top:6px}
+    .pdot{flex:1;height:40px;border-radius:10px;border:1px solid var(--bd);display:flex;align-items:flex-end;padding:4px 6px;font-size:9px;font-weight:700;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+
+    /* NAV, TOAST, MODAL */
+    .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:calc(66px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(4,1fr);z-index:50}
+    .nb{background:none;border:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mut);font-size:11px;font-weight:700;cursor:pointer;position:relative}
+    .nb.on{color:var(--pri)}
+    .badge{position:absolute;top:6px;right:calc(50% - 20px);background:var(--pri);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:99px;display:none;place-items:center;padding:0 4px}
+    .badge.on{display:grid}
+    .toast{position:fixed;top:62px;left:50%;transform:translateX(-50%) translateY(-16px);background:rgba(31,24,21,.92);color:#fff;padding:9px 15px;border-radius:13px;font-size:12px;font-weight:600;z-index:100;opacity:0;pointer-events:none;transition:all .28s;max-width:90%;text-align:center}
+    .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+    .modal{position:fixed;inset:0;background:rgba(20,14,12,.58);backdrop-filter:blur(4px);z-index:120;display:none;align-items:center;justify-content:center;padding:20px}
+    .modal.on{display:flex}
+    .mc{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:340px;text-align:center}
+  </style>
+</head>
+<body>
+
+  <!-- ICHKI SVG MATO TEKSTURALARI -->
+  <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true">
+    <defs>
+      <pattern id="p-atlas" width="60" height="60" patternUnits="userSpaceOnUse">
+        <rect width="60" height="60" fill="#8b1e3f"/>
+        <path d="M0 15Q15 0 30 15T60 15L60 34Q45 19 30 34T0 34Z" fill="#e0a938" opacity=".88"/>
+        <path d="M0 40Q15 26 30 40T60 40L60 55Q45 45 30 55T0 55Z" fill="#177e66" opacity=".85"/>
+        <circle cx="15" cy="18" r="3.5" fill="#fff3c4"/><circle cx="45" cy="42" r="3.5" fill="#fff3c4"/>
+      </pattern>
+      <pattern id="p-baxmal" width="40" height="40" patternUnits="userSpaceOnUse">
+        <linearGradient id="g-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d4a3a"/><stop offset="50%" stop-color="#1a785f"/><stop offset="100%" stop-color="#09382c"/></linearGradient>
+        <rect width="40" height="40" fill="url(#g-b)"/><path d="M0 20L20 0L40 20L20 40Z" fill="none" stroke="#4ac2a3" stroke-width=".6" opacity=".35"/>
+      </pattern>
+      <pattern id="p-ipak" width="50" height="50" patternUnits="userSpaceOnUse">
+        <linearGradient id="g-i" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f3d4d0"/><stop offset="50%" stop-color="#e3a39d"/><stop offset="100%" stop-color="#f8e6e2"/></linearGradient>
+        <rect width="50" height="50" fill="url(#g-i)"/><path d="M0 25C15 10 35 40 50 25" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/>
+      </pattern>
+      <pattern id="p-saten" width="48" height="48" patternUnits="userSpaceOnUse">
+        <linearGradient id="g-s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#162d59"/><stop offset="50%" stop-color="#2a549e"/><stop offset="100%" stop-color="#122347"/></linearGradient>
+        <rect width="48" height="48" fill="url(#g-s)"/><circle cx="24" cy="24" r="14" fill="none" stroke="#8ab4f8" stroke-width=".7" opacity=".3"/>
+      </pattern>
+      <pattern id="p-shifon" width="48" height="48" patternUnits="userSpaceOnUse">
+        <rect width="48" height="48" fill="#efe6f7"/>
+        <circle cx="14" cy="14" r="6" fill="#9b6bcc" opacity=".65"/><circle cx="14" cy="14" r="2.2" fill="#f5cf58"/>
+        <circle cx="36" cy="34" r="7" fill="#d472a7" opacity=".6"/><circle cx="36" cy="34" r="2.4" fill="#f5cf58"/>
+        <path d="M20 20Q28 12 34 20" stroke="#5a9e6f" stroke-width="1.5" fill="none"/>
+      </pattern>
+      <pattern id="p-gipyur" width="32" height="32" patternUnits="userSpaceOnUse">
+        <rect width="32" height="32" fill="#faf3e8"/>
+        <circle cx="16" cy="16" r="10" fill="none" stroke="#c89b3c" stroke-width="1.4"/><circle cx="16" cy="16" r="4" fill="#d9b466" opacity=".5"/>
+        <path d="M0 0L32 32M32 0L0 32" stroke="#c89b3c" stroke-width=".6" opacity=".45"/>
+      </pattern>
+      <pattern id="p-tvid" width="24" height="24" patternUnits="userSpaceOnUse">
+        <rect width="24" height="24" fill="#2c292b"/>
+        <path d="M0 6H24M0 18H24" stroke="#f0ece8" stroke-width="2" stroke-dasharray="3,2"/>
+        <path d="M6 0V24M18 0V24" stroke="#d4af37" stroke-width="1.3" stroke-dasharray="2,3"/>
+      </pattern>
+      <pattern id="p-len" width="20" height="20" patternUnits="userSpaceOnUse">
+        <rect width="20" height="20" fill="#dcc8ae"/><path d="M0 4H20M0 12H20M4 0V20M14 0V20" stroke="#bfa586" stroke-width=".9" opacity=".65"/>
+      </pattern>
+      <pattern id="p-organza" width="44" height="44" patternUnits="userSpaceOnUse">
+        <rect width="44" height="44" fill="#3a1c2e"/>
+        <path d="M0 22Q11 6 22 22T44 22" fill="none" stroke="#f3c669" stroke-width="2.2"/>
+        <path d="M0 36Q11 20 22 36T44 36" fill="none" stroke="#d97288" stroke-width="1.6"/>
+        <circle cx="22" cy="11" r="2.2" fill="#ffe79e"/>
+      </pattern>
+      <pattern id="p-kashmir" width="36" height="36" patternUnits="userSpaceOnUse">
+        <rect width="36" height="36" fill="#9c5a3c"/>
+        <rect width="18" height="36" fill="#7a3e26" opacity=".45"/><rect y="18" width="36" height="18" fill="#d9a773" opacity=".35"/>
+        <path d="M0 9H36M9 0V36" stroke="#f2d6b3" stroke-width="1"/>
+      </pattern>
+      <linearGradient id="shade" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#000" stop-opacity=".22"/><stop offset="30%" stop-color="#fff" stop-opacity=".14"/>
+        <stop offset="65%" stop-color="#000" stop-opacity=".04"/><stop offset="100%" stop-color="#000" stop-opacity=".24"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="app">
+    <header class="top">
+      <div class="brand">
+        <div class="logo">IA</div>
+        <div><div class="b-t">Ipak &amp; Atlas</div><div class="b-s">Kreativ Matolar Uyi</div></div>
+      </div>
+      <div id="discPill" class="disc"><span>🎁</span><span id="discTxt">-0%</span></div>
+    </header>
+
+    <!-- 1-PANEL: MATOLAR VA TEPADAGI REKLAMA -->
+    <section id="panel-1" class="panel on">
+      <div class="promo">
+        <div class="p-hd"><span class="p-tag">✨ Yangi Matolar</span><span style="opacity:.85">Bosib kiyib ko'ring →</span></div>
+        <div id="promoTrack" class="marq"></div>
+      </div>
+      <div class="ctrl">
+        <input id="searchInp" class="sinp" type="search" maxlength="50" placeholder="🔍 Mato nomi yoki turi bo'yicha qidirish..." />
+        <div id="catChips" class="chips">
+          <button class="chip on" data-cat="all" type="button">Barchasi</button>
+          <button class="chip" data-cat="Milliy &amp; Ipak" type="button">Milliy &amp; Ipak</button>
+          <button class="chip" data-cat="Kechki" type="button">Kechki libos</button>
+          <button class="chip" data-cat="Kundalik" type="button">Kundalik &amp; Ofis</button>
+        </div>
+      </div>
+      <div id="fabGrid" class="grid"></div>
+    </section>
+
+    <!-- 2-PANEL: QIZ MODELI, YONIDA AYLANUVCHI MATOLAR & 10 FASON -->
+    <section id="panel-2" class="panel">
+      <div class="stage">
+        <div class="st-top">
+          <div class="st-b"><span id="stFason">1. Milliy Atlas Ko'ylak</span><strong id="stFab">Marg'ilon Xonatlas</strong></div>
+          <button id="spinPoseBtn" class="pbtn" type="button">💃 Aylanish</button>
+        </div>
+        <div class="st-g">
+          <div class="mw">
+            <div id="spks" class="spks"></div>
+            <svg id="modelSvg" class="msvg" viewBox="0 0 220 400" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="110" cy="384" rx="44" ry="8" fill="rgba(45,25,20,.16)"/>
+              <path d="M82 46C70 68 70 118 82 138L138 138C150 118 150 68 138 46Z" fill="#2c1b18"/>
+              <path d="M96 232L90 366L102 366L108 240Z" fill="#f3c6a5"/>
+              <path d="M124 232L130 366L118 366L112 240Z" fill="#ebc09f"/>
+              <path d="M88 364L104 364L105 379C96 383 87 381 85 375Z" fill="#2b1e23"/>
+              <path d="M132 364L116 364L115 379C124 383 133 381 135 375Z" fill="#2b1e23"/>
+              <rect x="103" y="70" width="14" height="22" rx="6" fill="#ecc09e"/>
+              <path d="M84 92C95 86 125 86 136 92L127 166L93 166Z" fill="#f3c6a5"/>
+              <path d="M93 166L127 166L135 234L85 234Z" fill="#e8b896"/>
+              <path d="M84 94C71 114 66 154 70 188C72 195 79 195 80 186C79 156 83 126 89 106Z" fill="#f3c6a5"/>
+              <path d="M136 94C149 114 154 154 150 188C148 195 141 195 140 186C141 156 137 126 131 106Z" fill="#ecc09e"/>
+              <g id="dressG" class="dg"></g>
+              <ellipse cx="110" cy="50" rx="20" ry="24" fill="#f5cba7"/>
+              <circle cx="90" cy="52" r="3" fill="#ecc09e"/><circle cx="130" cy="52" r="3" fill="#ecc09e"/>
+              <circle cx="89" cy="58" r="2" fill="#d4af37"/><circle cx="131" cy="58" r="2" fill="#d4af37"/>
+              <path d="M97 44Q102 41 106 44M114 44Q118 41 123 44" stroke="#2c1b18" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+              <ellipse cx="102" cy="49" rx="2.3" ry="1.7" fill="#2c1b18"/><ellipse cx="118" cy="49" rx="2.3" ry="1.7" fill="#2c1b18"/>
+              <circle cx="96" cy="55" r="3.4" fill="#e88d8d" opacity=".35"/><circle cx="124" cy="55" r="3.4" fill="#e88d8d" opacity=".35"/>
+              <path d="M104 62Q110 66 116 62" stroke="#b84256" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M88 48C88 26 132 26 132 48C128 36 118 34 110 39C102 34 92 36 88 48Z" fill="#2c1b18"/>
+              <circle cx="110" cy="22" r="8.5" fill="#2c1b18"/>
+            </svg>
+          </div>
+          <div class="orb">
+            <div class="olbl">Matolar</div>
+            <div class="omask"><div id="orbitTrack" class="otrk"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta">
+        <div>
+          <div id="tryPrice" style="font-size:13.5px;font-weight:800;color:var(--pri)">145 000 so'm/m</div>
+          <div id="tryMeta" style="font-size:11px;color:var(--mut)">Eni: 110 sm • Tavsiya: 3.5 m</div>
+        </div>
+        <button id="tryAddBtn" class="btn bp" type="button">🛍️ Savatga qo'shish</button>
+      </div>
+
+      <div class="shd"><span>10 xil Fasonni Tanlang</span><span style="font-size:11px;color:var(--mut);font-weight:600">Bitta mato • 10 uslub</span></div>
+      <div id="fasonGrid" class="fgrid"></div>
+    </section>
+
+    <!-- 3-PANEL: KARZINA -->
+    <section id="panel-3" class="panel">
+      <div class="pad">
+        <div class="shd" style="padding:0 0 10px"><span>Sizning Savatchangiz</span><span id="cartCnt" style="font-size:11px;color:var(--mut);font-weight:600">0 ta mato</span></div>
+        <div id="cartList"></div>
+        <div id="cartSum" class="sum" style="display:none">
+          <div class="sr"><span>Umumiy metraj:</span><strong id="sumM">0 m</strong></div>
+          <div class="sr"><span>Matolar qiymati:</span><strong id="sumSub">0 so'm</strong></div>
+          <div id="sumDiscRow" class="sr" style="color:var(--em);display:none"><span>Baraban chegirmasi:</span><strong id="sumDisc">-0 so'm</strong></div>
+          <div class="sr tot"><span>Jami to'lov:</span><span id="sumTot">0 so'm</span></div>
+          <form id="orderForm" novalidate>
+            <div class="fg"><label for="cName">Ismingiz</label><input id="cName" class="finp" type="text" maxlength="40" placeholder="Masalan: Malika" required/></div>
+            <div class="fg"><label for="cPhone">Telefon raqamingiz</label><input id="cPhone" class="finp" type="tel" maxlength="17" placeholder="+998 90 123 45 67" required/></div>
+            <div class="fg"><label for="cAddr">Yetkazib berish manzili</label><input id="cAddr" class="finp" type="text" maxlength="90" placeholder="Shahar, tuman, ko'cha..." required/></div>
+            <button type="submit" class="btn be" style="width:100%;margin-top:12px;padding:12px;font-size:13.5px">✅ Buyurtmani Tasdiqlash</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4-PANEL: KREATIV STUDIYA -->
+    <section id="panel-4" class="panel">
+      <div class="crw">
+        <div class="crc">
+          <h3>📐 Aqlli Metraj Kalkulyatori</h3>
+          <p class="crd">Fason, o'lcham va mato eniga qarab aniq necha metr mato ketishini hisoblang.</p>
+          <div class="cg">
+            <div><label style="font-size:11px;font-weight:700">Fason turi</label><select id="calcFas" class="csel"></select></div>
+            <div><label style="font-size:11px;font-weight:700">O'lchamingiz</label>
+              <select id="calcSize" class="csel"><option value="0.9">XS / S (40-44)</option><option value="1" selected>M (46-48)</option><option value="1.15">L (50-52)</option><option value="1.3">XL / XXL (54+)</option></select>
+            </div>
+            <div><label style="font-size:11px;font-weight:700">Mato eni</label>
+              <select id="calcW" class="csel"><option value="1.25">110 sm (tor)</option><option value="1" selected>150 sm (standart)</option><option value="0.82">220 sm (keng)</option></select>
+            </div>
+            <div><label style="font-size:11px;font-weight:700">Mato</label><select id="calcFab" class="csel"></select></div>
+          </div>
+          <div class="cres">
+            <div>
+              <div style="font-size:11px;color:var(--mut);font-weight:600">Kerakli metraj:</div>
+              <div id="calcOutM" style="font-size:19px;font-weight:900;color:var(--pri)">3.5 metr</div>
+              <div id="calcOutP" style="font-size:11.5px;font-weight:700">Taxminan: 507 500 so'm</div>
+            </div>
+            <button id="calcAdd" type="button" class="btn bg">Savatga +</button>
+          </div>
+        </div>
+
+        <div class="crc">
+          <h3>🎡 Omadli Chegirma Barabani</h3>
+          <p class="crd">Aylantiring va bugungi xaridingizga kafolatlangan chegirma yutib oling!</p>
+          <div class="whw">
+            <div class="whptr"></div>
+            <svg id="wheelSvg" class="whsvg" viewBox="0 0 200 200">
+              <g id="wheelSlices"></g>
+              <circle cx="100" cy="100" r="22" fill="#fff"/>
+              <text x="100" y="104" text-anchor="middle" font-size="10" font-weight="900" fill="#8c2d43">OMAD</text>
+            </svg>
+            <button id="spinBtn" type="button" class="btn bp" style="padding:10px 22px;font-size:13px">✨ Barabanni Aylantirish</button>
+            <div id="wheelRes" style="font-size:12.5px;font-weight:700;color:var(--em);min-height:18px"></div>
+          </div>
+        </div>
+
+        <div class="crc">
+          <h3>🎨 Stilist: Rang &amp; Astar Mosligi</h3>
+          <p id="stylistTitle" class="crd">Tanlangan mato uchun eng mos ranglar:</p>
+          <div id="palRow" class="prow"></div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav">
+      <button class="nb on" data-tab="panel-1" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Matolar</span>
+      </button>
+      <button class="nb" data-tab="panel-2" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="6" r="3"/><path d="M7 21l2-9-3-2 3-3h6l3 3-3 2 2 9H7z"/></svg>
+        <span>Kiyib ko'rish</span>
+      </button>
+      <button class="nb" data-tab="panel-3" type="button">
+        <span id="navBadge" class="badge">0</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h9.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.5"/></svg>
+        <span>Karzina</span>
+      </button>
+      <button class="nb" data-tab="panel-4" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2z"/></svg>
+        <span>Kreativ</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <div id="ordModal" class="modal">
+    <div class="mc">
+      <div style="font-size:40px;margin-bottom:6px">🎉</div>
+      <h3 style="font-size:17px;font-weight:800;margin-bottom:6px">Buyurtmangiz qabul qilindi!</h3>
+      <p id="ordText" style="font-size:13px;color:var(--mut);margin-bottom:14px"></p>
+      <button id="closeMod" type="button" class="btn bp" style="width:100%;padding:11px">Ajoyib!</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+      const uzs = (n) => Math.max(0, Math.round(Number(n) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " so'm";
+      const clampM = (v) => { const n = parseFloat(v); return !Number.isFinite(n) || n < 0.5 ? 0.5 : n > 100 ? 100 : Math.round(n * 2) / 2; };
+      const Store = {
+        get(k, fb) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (e) { return fb; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+      };
+
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+      const FABRICS = [
+        { id:"atlas", name:"Marg'ilon Xonatlas", cat:"Milliy & Ipak", price:145000, w:110, isNew:true, pat:"url(#p-atlas)", comp:"100% Tabiiy ipak", pal:["#8b1e3f","#e0a938","#177e66","#fff3c4"] },
+        { id:"baxmal", name:"Qirollik Baxmal", cat:"Kechki", price:165000, w:150, isNew:true, pat:"url(#p-baxmal)", comp:"Premium velour", pal:["#0d4a3a","#c89b3c","#f4e4bc","#1f1916"] },
+        { id:"ipak", name:"Marvarid Ipak", cat:"Milliy & Ipak", price:190000, w:150, isNew:true, pat:"url(#p-ipak)", comp:"95% Ipak, 5% Elastan", pal:["#e3a5a0","#ffffff","#c89b3c","#681c2e"] },
+        { id:"saten", name:"Safir Saten", cat:"Kechki", price:110000, w:150, isNew:false, pat:"url(#p-saten)", comp:"Silliq atlas-saten", pal:["#162d59","#8ab4f8","#d4af37","#e8eef7"] },
+        { id:"shifon", name:"Lavanda Shifon", cat:"Kundalik", price:85000, w:150, isNew:true, pat:"url(#p-shifon)", comp:"Yengil havo o'tkazuvchi", pal:["#9b6bcc","#d472a7","#5a9e6f","#f5cf58"] },
+        { id:"gipyur", name:"Fransuz Gipyur", cat:"Kechki", price:210000, w:140, isNew:true, pat:"url(#p-gipyur)", comp:"Naqshli krujeva", pal:["#e6d7c3","#c89b3c","#8c2d43","#3a2c24"] },
+        { id:"tvid", name:"Tvid Klassik", cat:"Kundalik", price:155000, w:150, isNew:false, pat:"url(#p-tvid)", comp:"Jun va paxta", pal:["#2c292b","#b8b0a8","#d4af37","#8c2d43"] },
+        { id:"len", name:"Tabiiy Zig'ir (Len)", cat:"Kundalik", price:95000, w:150, isNew:false, pat:"url(#p-len)", comp:"100% Eko zig'ir", pal:["#bfa586","#7a5c3e","#196b53","#4f463d"] },
+        { id:"organza", name:"Organza Oltin", cat:"Kechki", price:135000, w:150, isNew:true, pat:"url(#p-organza)", comp:"Yaltiroq shoyi", pal:["#3a1c2e","#f3c669","#d97288","#a84b60"] },
+        { id:"kashmir", name:"Kaşmir Katak", cat:"Kundalik", price:175000, w:150, isNew:false, pat:"url(#p-kashmir)", comp:"Yumshoq junli mato", pal:["#9c5a3c","#d9a773","#2c1b18","#6e3c28"] }
+      ];
+
+      const FASONS = [
+        { id:"milliy", name:"Milliy Atlas Ko'ylak", m:3.5, svg:(p)=>`<path d="M84 93Q110 88 136 93L149 156L135 159L129 132L131 168L158 334Q110 344 62 334L89 168L91 132L85 159L71 156Z" fill="${p}"/><path d="M84 93Q110 88 136 93L149 156L135 159L129 132L131 168L158 334Q110 344 62 334L89 168L91 132L85 159L71 156Z" fill="url(#shade)" stroke="rgba(0,0,0,.22)"/><path d="M92 167H128" stroke="#e8c468" stroke-width="4" stroke-linecap="round"/>` },
+        { id:"maxi", name:"Kechki Maxi Libos", m:4.0, svg:(p)=>`<path d="M88 94Q110 105 132 94L126 165L166 364Q110 374 54 364L94 165Z" fill="${p}"/><path d="M88 94Q110 105 132 94L126 165L166 364Q110 374 54 364L94 165Z" fill="url(#shade)" stroke="rgba(0,0,0,.2)"/>` },
+        { id:"kostyum", name:"Klassik Kostyum", m:3.0, svg:(p)=>`<path d="M82 92L103 95L110 120L117 95L138 92L151 182L139 184L133 135L131 210L89 210L87 135L81 184L69 182Z" fill="${p}"/><path d="M90 210H130L138 358H116L110 245L104 358H82Z" fill="${p}"/><path d="M82 92L138 92L131 210L89 210Z" fill="url(#shade)" stroke="rgba(0,0,0,.22)"/><circle cx="110" cy="148" r="2.2" fill="#e6c15c"/><circle cx="110" cy="168" r="2.2" fill="#e6c15c"/>` },
+        { id:"sarafan", name:"Yozgi Sarafan", m:2.5, svg:(p)=>`<path d="M93 90L98 118H122L127 90L131 92L127 166L152 292Q110 302 68 292L93 166L89 92Z" fill="${p}"/><path d="M93 90L98 118H122L127 90L131 92L127 166L152 292Q110 302 68 292L93 166L89 92Z" fill="url(#shade)" stroke="rgba(0,0,0,.2)"/>` },
+        { id:"qalam", name:"Qalam Yubka & Top", m:2.2, svg:(p)=>`<path d="M85 94Q110 99 135 94L127 156H93Z" fill="#fffaf3" stroke="rgba(0,0,0,.18)"/><path d="M93 160H127L135 282Q110 288 85 282Z" fill="${p}"/><path d="M93 160H127L135 282Q110 288 85 282Z" fill="url(#shade)" stroke="rgba(0,0,0,.22)"/>` },
+        { id:"tunika", name:"Erkin Tunika & Shim", m:3.2, svg:(p)=>`<path d="M83 92Q110 97 137 92L150 166L137 169L131 138L137 255Q110 264 83 255L89 138L83 169L70 166Z" fill="${p}"/><path d="M83 92Q110 97 137 92L137 255Q110 264 83 255Z" fill="url(#shade)" stroke="rgba(0,0,0,.2)"/><path d="M93 255H107L104 358H91ZM113 255H127L129 358H116Z" fill="#2d2420"/>` },
+        { id:"kokteyl", name:"Kokteyl A-Siluet", m:2.8, svg:(p)=>`<path d="M88 94Q110 102 132 94L127 166L158 278Q110 290 62 278L93 166Z" fill="${p}"/><path d="M88 94Q110 102 132 94L127 166L158 278Q110 290 62 278L93 166Z" fill="url(#shade)" stroke="rgba(0,0,0,.22)"/><path d="M93 166H127" stroke="#fff" stroke-width="2.5" opacity=".7"/>` },
+        { id:"chopon", name:"Zamonaviy Chopon", m:3.0, svg:(p)=>`<rect x="94" y="102" width="32" height="175" fill="#faf4eb" stroke="rgba(0,0,0,.12)"/><path d="M82 92L102 94L102 316L74 312L86 155L71 174L68 164Z" fill="${p}"/><path d="M138 92L118 94L118 316L146 312L134 155L149 174L152 164Z" fill="${p}"/><path d="M82 92L102 94L102 316L74 312ZM138 92L118 94L118 316L146 312Z" fill="url(#shade)" stroke="rgba(0,0,0,.2)"/>` },
+        { id:"palazzo", name:"Keng Palazzo Libos", m:3.6, svg:(p)=>`<path d="M89 93Q110 100 131 93L126 164H94Z" fill="${p}"/><path d="M94 164H126L148 362H114L110 232L106 362H72Z" fill="${p}"/><path d="M94 164H126L148 362H114L110 232L106 362H72Z" fill="url(#shade)" stroke="rgba(0,0,0,.22)"/>` },
+        { id:"asimm", name:"Asimmetrik Shleyf", m:3.4, svg:(p)=>`<path d="M86 92L133 108L127 166L160 345L68 272L93 166Z" fill="${p}"/><path d="M86 92L133 108L127 166L160 345L68 272L93 166Z" fill="url(#shade)" stroke="rgba(0,0,0,.22)"/>` }
+      ];
+
+      const WHEEL = [
+        { pct:5, col:"#8c2d43", lbl:"5%" },
+        { pct:10, col:"#c89b3c", lbl:"10%" },
+        { pct:15, col:"#196b53", lbl:"15%" },
+        { pct:7, col:"#4a2c40", lbl:"7%" },
+        { pct:12, col:"#b85d38", lbl:"12%" },
+        { pct:20, col:"#2b4c7e", lbl:"20%" }
+      ];
+
+      let state = {
+        tab: "panel-1",
+        cat: "all",
+        q: "",
+        fabId: "atlas",
+        fasId: "milliy",
+        draftM: {},
+        cart: Store.get("ia_cart_v1", []),
+        disc: Number(Store.get("ia_disc_v1", 0)) || 0,
+        wheelDeg: 0,
+        spinning: false
+      };
+      FABRICS.forEach((f) => { state.draftM[f.id] = 2.0; });
+
+      const $ = (id) => document.getElementById(id);
+      const getFab = (id) => FABRICS.find((f) => f.id === id) || FABRICS[0];
+      const getFas = (id) => FASONS.find((f) => f.id === id) || FASONS[0];
+
+      let toastT = null;
+      function toast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("on");
+        clearTimeout(toastT);
+        toastT = setTimeout(() => el.classList.remove("on"), 2300);
+      }
+
+      function switchTab(id) {
+        state.tab = id;
+        document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("on", p.id === id));
+        document.querySelectorAll(".nb").forEach((b) => b.classList.toggle("on", b.dataset.tab === id));
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderPromo() {
+        const news = FABRICS.filter((f) => f.isNew);
+        const list = news.concat(news);
+        $("promoTrack").innerHTML = list.map((f) => `
+          <div class="p-card" data-promo="${esc(f.id)}">
+            <div class="p-swatch"><svg viewBox="0 0 50 50" width="46" height="46"><rect width="50" height="50" fill="${f.pat}"/></svg></div>
+            <div class="p-inf"><h4>${esc(f.name)}</h4><p>${esc(uzs(f.price))}/m</p><span>Eni: ${f.w} sm • Kiyib ko'rish</span></div>
+          </div>`).join("");
+      }
+
+      function renderCatalog() {
+        const q = state.q.trim().toLowerCase();
+        const items = FABRICS.filter((f) => (state.cat === "all" || f.cat === state.cat) && (!q || f.name.toLowerCase().includes(q) || f.comp.toLowerCase().includes(q)));
+        if (!items.length) {
+          $("fabGrid").innerHTML = `<div class="empty" style="grid-column:1/-1">🔍 Bunday mato topilmadi.</div>`;
+          return;
+        }
+        $("fabGrid").innerHTML = items.map((f) => {
+          const m = clampM(state.draftM[f.id] || 2);
+          return `<article class="fc">
+            <div class="fp">
+              <svg viewBox="0 0 180 112" preserveAspectRatio="none"><rect width="180" height="112" fill="${f.pat}"/></svg>
+              ${f.isNew ? '<span class="bn">YANGI</span>' : ''}
+              <span class="bw">Eni: ${f.w} sm</span>
+            </div>
+            <div class="fb">
+              <div class="fn">${esc(f.name)}</div>
+              <div class="fm">${esc(f.comp)}</div>
+              <div class="fpr">${esc(uzs(f.price))} <span style="font-size:10px;font-weight:500;color:var(--mut)">/ metr</span></div>
+              <div class="mrow">
+                <button class="mbtn" data-dm="${esc(f.id)}" data-d="-0.5" type="button">−</button>
+                <span id="dm-${esc(f.id)}">${m} m</span>
+                <button class="mbtn" data-dm="${esc(f.id)}" data-d="0.5" type="button">+</button>
+              </div>
+              <div class="b2">
+                <button class="btn bs" data-try="${esc(f.id)}" type="button">👗 Kiyish</button>
+                <button class="btn bp" data-add="${esc(f.id)}" type="button">+ Savat</button>
+              </div>
+            </div>
+          </article>`;
+        }).join("");
+      }
+
+      function spawnSparks() {
+        const box = $("spks");
+        box.innerHTML = "";
+        for (let i = 0; i < 12; i++) {
+          const s = document.createElement("span");
+          s.className = "spk";
+          s.style.left = (25 + Math.random() * 50) + "%";
+          s.style.top = (25 + Math.random() * 55) + "%";
+          s.style.animationDelay = (i * 0.03) + "s";
+          box.appendChild(s);
+        }
+      }
+
+      function renderOrbit() {
+        const list = FABRICS.concat(FABRICS);
+        $("orbitTrack").innerHTML = list.map((f) => `
+          <div class="oit ${f.id === state.fabId ? 'on' : ''}" data-ofab="${esc(f.id)}">
+            <div class="oc"><svg viewBox="0 0 50 50" width="50" height="50"><rect width="50" height="50" fill="${f.pat}"/></svg></div>
+            <div class="onm">${esc(f.name)}</div>
+          </div>`).join("");
+      }
+
+      function renderFasons() {
+        $("fasonGrid").innerHTML = FASONS.map((fs, i) => `
+          <button class="fbtn ${fs.id === state.fasId ? 'on' : ''}" data-fas="${esc(fs.id)}" type="button">
+            <span class="fnum">${i + 1}</span>
+            <span><span class="ft">${esc(fs.name)}</span><span class="fm2">Tavsiya: ${fs.m} m</span></span>
+          </button>`).join("");
+      }
+
+      function renderStage(anim) {
+        const fab = getFab(state.fabId);
+        const fas = getFas(state.fasId);
+        const idx = FASONS.findIndex((x) => x.id === fas.id) + 1;
+        $("stFason").textContent = `${idx}. ${fas.name}`;
+        $("stFab").textContent = fab.name;
+        $("tryPrice").textContent = `${uzs(fab.price)} / metr`;
+        $("tryMeta").textContent = `Eni: ${fab.w} sm • Tavsiya: 
